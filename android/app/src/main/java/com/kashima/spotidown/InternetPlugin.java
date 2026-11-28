@@ -80,15 +80,24 @@ public class InternetPlugin extends Plugin {
         return r;
     }
 
+    /** pages: cuántas páginas de resultados (~20 c/u). Para la página de un artista se piden varias */
     @PluginMethod
     public void search(PluginCall call) {
         String q = call.getString("q", "");
+        int pages = Math.max(1, Math.min(6, call.getInt("pages", 1)));
         pool.execute(() -> {
             try {
                 SearchExtractor ex = ServiceList.YouTube.getSearchExtractor(q,
                     Collections.singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS), "");
                 ex.fetchPage();
-                call.resolve(items(ex.getInitialPage().getItems(), 20));
+                java.util.List<InfoItem> all = new java.util.ArrayList<>();
+                org.schabi.newpipe.extractor.ListExtractor.InfoItemsPage<InfoItem> page = ex.getInitialPage();
+                all.addAll(page.getItems());
+                for (int i = 1; i < pages && page.hasNextPage(); i++) {
+                    try { page = ex.getPage(page.getNextPage()); all.addAll(page.getItems()); }
+                    catch (Exception stop) { break; }   // lo que ya hay sirve
+                }
+                call.resolve(items(all, 20 * pages));
             } catch (Exception e) { call.reject(String.valueOf(e.getMessage()), e); }
         });
     }

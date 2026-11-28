@@ -315,7 +315,7 @@ window.api = {
 
   // ── Música de internet (InternetPlugin.java, con NewPipeExtractor) ──
   netOnline: () => navigator.onLine,
-  netSearch: async q => (await Internet.search({ q })).items.map(it => window.Online.toSong(it)),
+  netSearch: async (q, pages = 1) => (await Internet.search({ q, pages })).items.map(it => window.Online.toSong(it)),
   netRelated: async id => (await Internet.related({ id })).items.map(it => window.Online.toSong(it)),
   // El enlace pasa por la app (MainActivity /_net_): directo de googlevideo el motor de audio lo dejaba mudo
   netStream: async id => {
