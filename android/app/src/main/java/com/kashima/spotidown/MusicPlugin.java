@@ -1,6 +1,11 @@
 package com.kashima.spotidown;
 
 import android.Manifest;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.AudioManager;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -18,6 +23,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+
+import androidx.core.content.ContextCompat;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -38,6 +45,28 @@ import java.nio.charset.StandardCharsets;
     }
 )
 public class MusicPlugin extends Plugin {
+
+    // Se desconectaron los audífonos (Bluetooth o de cable): Android avisa con "becoming noisy" y la
+    // app pausa (api-mobile.js), como otros reproductores. El WebView solo no se entera.
+    private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) notifyListeners("noisy", new JSObject());
+        }
+    };
+
+    @Override
+    public void load() {
+        super.load();
+        ContextCompat.registerReceiver(getContext(), noisyReceiver,
+            new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_EXPORTED);
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        try { getContext().unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
+        super.handleOnDestroy();
+    }
 
     // Carátulas guardadas como JPG (files/covers): sacarlas del archivo de música tarda ~70 ms cada
     // una y antes se hacía cada vez que abrías la app. La primera vez se sacan todas en segundo plano.

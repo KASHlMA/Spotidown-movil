@@ -83,7 +83,12 @@ function setupMobileUi() {
     if (k === 'lib') body.classList.add('show-lib')
     if (k === 'search') {
       if ($('search').value.trim()) window.navigate({ name: 'search', q: $('search').value.trim() })
-      else { fillBrowse(); browse.hidden = false }
+      else {
+        // Si venías de una playlist o un álbum (p. ej. desde Tu biblioteca) esa página seguía abierta
+        // debajo y escondía la barra de arriba con el buscador; se regresa a Inicio, abajo de "Explorar todo"
+        if ($('view-home').hidden) $('btn-home').click()
+        fillBrowse(); browse.hidden = false
+      }
     }
   }
   nav.addEventListener('click', e => {
@@ -166,7 +171,7 @@ function setupMobileUi() {
     body.classList.toggle('rp-np', inNp)
     body.classList.toggle('m-lyrics', inLyr)
     // En las páginas (playlist, álbum, artista…) arriba sólo va la flecha, como Spotify
-    body.classList.toggle('m-sub', !$('view-collection').hidden || !$('view-stats').hidden)
+    body.classList.toggle('m-sub', !$('view-collection').hidden || !$('view-stats').hidden || !$('view-history').hidden)
     const inQueue = !$('right-panel').hidden && !$('rp-queue').hidden
     body.classList.toggle('m-queue', inQueue)
     if (inQueue) $('rp-title').textContent = 'Fila de reproducción'
@@ -196,6 +201,9 @@ function setupPages() {
   const back2 = back.cloneNode(true)   // (también en Tus estadísticas)
   back2.addEventListener('click', () => goBack())
   $('view-stats').prepend(back2)
+  const back3 = back.cloneNode(true)   // (y en el Historial)
+  back3.addEventListener('click', () => goBack())
+  $('view-history').prepend(back3)
 
   // "⋮" de cada canción (es la orilla derecha de la fila): abre su menú
   // Un toque pone la canción (en escritorio un clic selecciona y doble clic la pone: en el

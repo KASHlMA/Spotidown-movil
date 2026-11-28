@@ -37,6 +37,17 @@ async function writeJson(name, data) {
   } catch (e) { console.error('writeJson', name, e) }
 }
 
+// Análisis de las mezclas que se va midiendo en el celular
+const mixPending = {}
+let mixTimer = null
+async function flushMix() {
+  mixTimer = null
+  const store = await readJson('mix-features.json', { songs: {} })
+  Object.assign(store.songs, mixPending)
+  for (const k of Object.keys(mixPending)) delete mixPending[k]
+  await writeJson('mix-features.json', store)
+}
+
 // ── Música: una sola búsqueda en el celular sirve para la caché y la lista ───
 let scanPromise = null
 function scanOnce() {
@@ -132,11 +143,21 @@ const mediaSessionShim = {
 // Si sales de la app con la música en pausa, se quita la notificación (y la isla): antes se quedaba
 // la canción ahí como si siguiera sonando. Al darle play otra vez vuelve a salir. (Si pausas desde
 // la notificación con la app cerrada, se queda para que puedas volver a darle play.)
+// Sólo se quita la notificación: la sesión sigue viva para que el play de los audífonos despierte
+// la app como en otros reproductores (antes con 'none' se apagaba todo y ya no respondía)
 document.addEventListener('visibilitychange', () => {
   const audio = document.getElementById('audio')
   if (!document.hidden || !started || !audio?.paused || window.sd?.dj?.on) return
-  MediaSession.setPlaybackState({ playbackState: 'none' }).catch(() => {})
+  MediaSession.hideNotification().catch(() => {})
 })
+
+// Se desconectaron los audífonos (Bluetooth o de cable): se pausa como en otros reproductores,
+// en lugar de seguir sonando por la bocina. Lo avisa MusicPlugin.java
+if (Capacitor.isNativePlatform()) Music.addListener('noisy', () => {
+  const audio = document.getElementById('audio')
+  if (audio && !audio.paused) (handlers.pause || (() => audio.pause()))()
+  document.getElementById('dj-voice')?.pause()
+}).catch?.(() => {})
 
 // Botones extra de la notificación, a la derecha (MediaSessionService.java, parche en patches/):
 // aleatorio (con puntito si está prendido) y DJ (si está sonando el DJ cambia la vibra; si no, lo arranca)
@@ -158,7 +179,7 @@ function setupExtraButtons() {
   MediaSession.setActionHandler({ action: 'shuffle' }, () => shuffleBtn.click()).catch(() => {})
   MediaSession.setActionHandler({ action: 'dj' }, () => {
     const sd = window.sd
-    if (sd.dj.on) sd.djSwitch()
+    if (sd.dj.on) sd.djSwitch('botón DJ de la notificación')
     else sd.djStart()
   }).catch(() => {})
 }
@@ -288,6 +309,27 @@ window.api = {
     return out
   },
   audioAnalyze: async () => 0,   // (lo nuevo se analiza en la compu)
+
+  // Mezclas: la app mide cada canción (mix-analysis.js, vox.js) y se guarda aquí; lo que ya midió
+  // la compu llega en www/mix-features.json (por título y artista) para no repetirlo
+  fileBytes: p => fetch(window.api.fileUrl(p)).then(r => r.arrayBuffer()),
+  mixCached: async () => {
+    const [mine, db, cache] = await Promise.all([
+      readJson('mix-features.json', { songs: {} }),
+      fetch('mix-features.json').then(r => r.json()).catch(() => ({})),
+      readJson('music-cache.json', { songs: {} }),
+    ])
+    const out = {}
+    for (const [p, c] of Object.entries(cache.songs)) {
+      const d = db[songKey(c.title, c.artist)]
+      if (d) out[p] = { ...d, mtime: c.mtime }
+    }
+    return Object.assign(out, mine.songs)
+  },
+  mixSave: (p, rec) => {
+    mixPending[p] = rec
+    if (!mixTimer) mixTimer = setTimeout(flushMix, 5000)   // a lo mucho un guardado cada 5 s
+  },
   onAudioResult: cb => listeners.audioResult.push(cb),
   onAudioProgress: cb => listeners.audioProgress.push(cb),
 
