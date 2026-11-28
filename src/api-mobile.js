@@ -37,6 +37,17 @@ async function writeJson(name, data) {
   } catch (e) { console.error('writeJson', name, e) }
 }
 
+// Análisis de las mezclas que se va midiendo en el celular
+const mixPending = {}
+let mixTimer = null
+async function flushMix() {
+  mixTimer = null
+  const store = await readJson('mix-features.json', { songs: {} })
+  Object.assign(store.songs, mixPending)
+  for (const k of Object.keys(mixPending)) delete mixPending[k]
+  await writeJson('mix-features.json', store)
+}
+
 // ── Música: una sola búsqueda en el celular sirve para la caché y la lista ───
 let scanPromise = null
 function scanOnce() {
@@ -298,6 +309,27 @@ window.api = {
     return out
   },
   audioAnalyze: async () => 0,   // (lo nuevo se analiza en la compu)
+
+  // Mezclas: la app mide cada canción (mix-analysis.js, vox.js) y se guarda aquí; lo que ya midió
+  // la compu llega en www/mix-features.json (por título y artista) para no repetirlo
+  fileBytes: p => fetch(window.api.fileUrl(p)).then(r => r.arrayBuffer()),
+  mixCached: async () => {
+    const [mine, db, cache] = await Promise.all([
+      readJson('mix-features.json', { songs: {} }),
+      fetch('mix-features.json').then(r => r.json()).catch(() => ({})),
+      readJson('music-cache.json', { songs: {} }),
+    ])
+    const out = {}
+    for (const [p, c] of Object.entries(cache.songs)) {
+      const d = db[songKey(c.title, c.artist)]
+      if (d) out[p] = { ...d, mtime: c.mtime }
+    }
+    return Object.assign(out, mine.songs)
+  },
+  mixSave: (p, rec) => {
+    mixPending[p] = rec
+    if (!mixTimer) mixTimer = setTimeout(flushMix, 5000)   // a lo mucho un guardado cada 5 s
+  },
   onAudioResult: cb => listeners.audioResult.push(cb),
   onAudioProgress: cb => listeners.audioProgress.push(cb),
 

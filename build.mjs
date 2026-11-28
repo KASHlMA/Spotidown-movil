@@ -12,7 +12,13 @@ const WWW = path.resolve(import.meta.dirname, 'www')
 fs.rmSync(WWW, { recursive: true, force: true })
 fs.mkdirSync(WWW, { recursive: true })
 
-for (const f of ['renderer.js', 'styles.css']) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f))
+for (const f of ['renderer.js', 'styles.css', 'mel.js', 'vox.js', 'mix-analysis.js', 'mix-plan.js', 'mixer.js']) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f))
+// Detección de voz para las mezclas (vox.js): los modelos y onnxruntime-web, en las mismas rutas que en escritorio
+fs.mkdirSync(path.join(WWW, 'models'), { recursive: true })
+for (const m of ['discogs-effnet-bsdynamic-1.onnx', 'voice_instrumental-discogs-effnet-1.onnx']) fs.copyFileSync(path.join(ROOT, 'models', m), path.join(WWW, 'models', m))
+const ORT = path.join('node_modules', 'onnxruntime-web', 'dist')
+fs.mkdirSync(path.join(WWW, ORT), { recursive: true })
+for (const f of ['ort.wasm.min.js', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm']) fs.copyFileSync(path.join(ROOT, ORT, f), path.join(WWW, ORT, f))
 fs.copyFileSync(path.join(import.meta.dirname, 'src', 'mobile.css'), path.join(WWW, 'mobile.css'))
 
 // Pantalla de carga: sigue el logo de Android encima de la página hasta que el inicio ya está
@@ -62,6 +68,19 @@ try {
 try { Object.assign(features, JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'audio-extra.json'), 'utf8'))) } catch {}
 fs.writeFileSync(path.join(WWW, 'audio-features.json'), JSON.stringify(features))
 console.log('análisis de audio:', Object.keys(features).length, 'canciones')
+
+// Lo que la compu ya midió para las mezclas (ritmo, tono, voz), por título y artista
+const mixes = {}
+try {
+  const mix = JSON.parse(fs.readFileSync(path.join(DESK, 'mix-features.json'), 'utf8')).songs
+  const meta = JSON.parse(fs.readFileSync(path.join(DESK, 'music-cache.json'), 'utf8')).songs
+  for (const [p, d] of Object.entries(mix)) {
+    const m = meta[p]
+    if (m) { const { mtime, ...rest } = d; mixes[songKey(m.title, m.artist)] = rest }
+  }
+} catch (e) { console.warn('Sin análisis de mezclas de la compu:', e.message) }
+fs.writeFileSync(path.join(WWW, 'mix-features.json'), JSON.stringify(mixes))
+console.log('mezclas:', Object.keys(mixes).length, 'canciones')
 
 await build({
   entryPoints: [path.join(import.meta.dirname, 'src', 'api-mobile.js')],
