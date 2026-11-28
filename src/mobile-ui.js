@@ -90,6 +90,7 @@ function setupMobileUi() {
         fillBrowse(); browse.hidden = false
       }
     }
+    window.resetNavHistory?.()   // cada pestaña con su propio "atrás"
   }
   nav.addEventListener('click', e => {
     const k = e.target.closest('button')?.dataset.k
@@ -829,8 +830,12 @@ export function goBack() {
     return true
   }
   if ($('view-home').hidden && !$('btn-back').disabled) { $('btn-back').click(); return true }
+  if (body.dataset.tab === 'search' && $('view-home').hidden) {   // resultados → "Explorar todo"
+    $('search').value = ''; document.querySelector('.m-nav [data-k=search]').click(); return true
+  }
+  if (body.dataset.tab !== 'home') { document.querySelector('.m-nav [data-k=home]').click(); return true }   // como Spotify
   if ($('view-home').hidden) { window.navigate({ name: 'home' }); return true }
-  return false   // ya no hay a dónde regresar: la app se va a segundo plano (sigue sonando)
+  return false   // en Inicio, sin a dónde regresar: la app se va a segundo plano (sigue sonando)
 }
 
 // Quita la pantalla de carga cuando ya salieron tus canciones y las carátulas que se ven

@@ -102,6 +102,58 @@ public class InternetPlugin extends Plugin {
         });
     }
 
+    /** Álbumes de YouTube Music: { items: [{ url, title, artist, thumb, count }] } */
+    @PluginMethod
+    public void albums(PluginCall call) {
+        String q = call.getString("q", "");
+        pool.execute(() -> {
+            try {
+                SearchExtractor ex = ServiceList.YouTube.getSearchExtractor(q,
+                    Collections.singletonList(YoutubeSearchQueryHandlerFactory.MUSIC_ALBUMS), "");
+                ex.fetchPage();
+                JSArray arr = new JSArray();
+                for (InfoItem it : ex.getInitialPage().getItems()) {
+                    if (!(it instanceof org.schabi.newpipe.extractor.playlist.PlaylistInfoItem)) continue;
+                    org.schabi.newpipe.extractor.playlist.PlaylistInfoItem p = (org.schabi.newpipe.extractor.playlist.PlaylistInfoItem) it;
+                    JSObject o = new JSObject();
+                    o.put("url", p.getUrl());
+                    o.put("title", p.getName());
+                    o.put("artist", p.getUploaderName() == null ? "" : p.getUploaderName().replaceAll(" - Topic$", ""));
+                    o.put("thumb", biggest(p.getThumbnails()));
+                    o.put("count", p.getStreamCount());
+                    arr.put(o);
+                    if (arr.length() >= 20) break;
+                }
+                JSObject r = new JSObject();
+                r.put("items", arr);
+                call.resolve(r);
+            } catch (Exception e) { call.reject(String.valueOf(e.getMessage()), e); }
+        });
+    }
+
+    /** Las canciones de un álbum (por su url) */
+    @PluginMethod
+    public void album(PluginCall call) {
+        String url = call.getString("url", "");
+        pool.execute(() -> {
+            try {
+                org.schabi.newpipe.extractor.playlist.PlaylistInfo info =
+                    org.schabi.newpipe.extractor.playlist.PlaylistInfo.getInfo(ServiceList.YouTube, url);
+                java.util.List<InfoItem> all = new java.util.ArrayList<>(info.getRelatedItems());
+                org.schabi.newpipe.extractor.Page next = info.getNextPage();
+                for (int i = 0; i < 3 && next != null; i++) {   // álbumes largos: unas páginas más
+                    try {
+                        org.schabi.newpipe.extractor.ListExtractor.InfoItemsPage<StreamInfoItem> more =
+                            org.schabi.newpipe.extractor.playlist.PlaylistInfo.getMoreItems(ServiceList.YouTube, url, next);
+                        all.addAll(more.getItems());
+                        next = more.hasNextPage() ? more.getNextPage() : null;
+                    } catch (Exception stop) { break; }
+                }
+                call.resolve(items(all, 200));
+            } catch (Exception e) { call.reject(String.valueOf(e.getMessage()), e); }
+        });
+    }
+
     @PluginMethod
     public void related(PluginCall call) {
         String id = call.getString("id", "");
