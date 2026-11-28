@@ -23,6 +23,9 @@ try { localStorage.setItem('sd.volume', '1') } catch {}
 
 // android/.../MusicPlugin.java (en la compu, para ver el diseño, se puede simular con window.__musicWeb)
 const Music = registerPlugin('Music', { web: () => window.__musicWeb })
+// Música de internet (InternetPlugin.java)
+const Internet = registerPlugin('Internet')
+let netLyricsCache = null
 
 // ── Archivos de la app (en escritorio: la carpeta userData) ──────────────────
 async function readJson(name, fallback) {
@@ -294,6 +297,32 @@ window.api = {
   lastfmCached: () => lastfm.cached(),
   lastfmTags: q => lastfm.tags(q),
   lastfmSimilar: q => lastfm.similar(q),
+
+  // ── Música de internet (InternetPlugin.java, con NewPipeExtractor) ──
+  netOnline: () => navigator.onLine,
+  netSearch: async q => (await Internet.search({ q })).items.map(it => window.Online.toSong(it)),
+  netRelated: async id => (await Internet.related({ id })).items.map(it => window.Online.toSong(it)),
+  netStream: id => Internet.stream({ id, quality: localStorage.getItem('sd.netQuality')?.replace(/"/g, '') || 'normal' }),
+  netCatalog: () => readJson('internet-songs.json', { version: 1, songs: {} }),
+  netCatalogSave: cat => writeJson('internet-songs.json', cat),
+  // Letra de lrclib (como el Downloader): sincronizada de duración más cercana; se guarda por canción
+  netLyrics: async song => {
+    const cache = netLyricsCache || (netLyricsCache = await readJson('net-lyrics.json', {}))
+    if (song.path in cache) return cache[song.path]
+    const params = { track_name: song.title, artist_name: song.artist }
+    for (let i = 0, wait = 1000; i < 4; i++, wait *= 2) {
+      try {
+        const r = await CapacitorHttp.get({ url: 'https://lrclib.net/api/search', params, headers: { 'User-Agent': 'Spotidown (app personal)' } })
+        if (r.status === 429 || r.status === 503) { await new Promise(ok => setTimeout(ok, wait)); continue }
+        if (r.status !== 200) break
+        const lrc = window.Online.pickLyrics(Array.isArray(r.data) ? r.data : [], song.duration || 0)
+        cache[song.path] = lrc
+        writeJson('net-lyrics.json', cache)
+        return lrc
+      } catch { await new Promise(ok => setTimeout(ok, wait)) }
+    }
+    return null   // sin guardar: se vuelve a intentar la próxima vez
+  },
 
   // Análisis de audio: el que hizo la compu (build.mjs lo mete en la app), por título y artista
   audioCached: async () => {
