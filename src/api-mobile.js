@@ -168,7 +168,7 @@ function setupExtraButtons() {
   MediaSession.setActionHandler({ action: 'shuffle' }, () => shuffleBtn.click()).catch(() => {})
   MediaSession.setActionHandler({ action: 'dj' }, () => {
     const sd = window.sd
-    if (sd.dj.on) sd.djSwitch()
+    if (sd.dj.on) sd.djSwitch('botón DJ de la notificación')
     else sd.djStart()
   }).catch(() => {})
 }
