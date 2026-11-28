@@ -64,6 +64,9 @@ public class MainActivity extends BridgeActivity {
                 Uri url = request.getUrl();
                 String p = url.getPath();
                 if (p != null && p.startsWith("/_music_/")) return serveMusic(p.substring("/_music_".length()), request);
+                // Música de internet: el audio de YouTube pasa por aquí para que sea "de la app". Directo
+                // desde googlevideo el motor de audio (Web Audio) lo dejaba mudo por ser de otro sitio
+                if ("/_net_".equals(p)) return serveNet(url.getQueryParameter("u"), request);
                 if ("www.youtube-nocookie.com".equals(url.getHost()) && p != null && p.startsWith("/embed/")) {
                     WebResourceResponse r = serveEmbed(request);
                     if (r != null) return r;
@@ -161,6 +164,76 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception e) {
             return new WebResourceResponse(mime, null, 500, "Error", headers, null);
         }
+    }
+
+    /**
+     * Audio de internet por la app (mismo origen): se pide a YouTube el pedazo que pide el WebView y se
+     * entrega con la misma convención que serveMusic (el WebView se brinca solo hasta "from", así que se
+     * le dan "from" bytes de relleno antes de los de verdad).
+     */
+    private static WebResourceResponse serveNet(String u, WebResourceRequest request) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Accept-Ranges", "bytes");
+        headers.put("Access-Control-Allow-Origin", "*");
+        if (u == null || !u.startsWith("https://")) return new WebResourceResponse("text/plain", null, 400, "Bad Request", headers, null);
+        try {
+            String range = request.getRequestHeaders().get("Range");
+            if (range == null) range = request.getRequestHeaders().get("range");
+            long from = 0;
+            if (range != null && range.startsWith("bytes=")) {
+                String a = range.substring(6).split("-", -1)[0].trim();
+                if (!a.isEmpty()) from = Long.parseLong(a);
+            }
+            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+            c.setRequestProperty("User-Agent", NetDownloader.UA);
+            c.setRequestProperty("Range", "bytes=" + from + "-");
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            int code = c.getResponseCode();
+            if (code != 206 && code != 200) return new WebResourceResponse("text/plain", null, 502, "Bad Gateway", headers, null);
+            String mime = c.getContentType();
+            if (mime == null) mime = "audio/webm";
+            int semi = mime.indexOf(';');
+            if (semi > 0) mime = mime.substring(0, semi).trim();
+            long total = -1;
+            String cr = c.getHeaderField("Content-Range");
+            if (cr != null && cr.contains("/")) try { total = Long.parseLong(cr.substring(cr.lastIndexOf('/') + 1).trim()); } catch (NumberFormatException ignored) {}
+            if (code == 200) { total = c.getContentLengthLong(); from = 0; }
+            InputStream body = c.getInputStream();
+            if (total <= 0) return new WebResourceResponse(mime, null, 200, "OK", headers, body);
+            long to = total - 1;
+            headers.put("Content-Range", "bytes " + from + "-" + to + "/" + total);
+            headers.put("Content-Length", String.valueOf(to - from + 1));
+            return new WebResourceResponse(mime, null, 206, "Partial Content", headers, new Padded(body, from));
+        } catch (Exception e) {
+            return new WebResourceResponse("text/plain", null, 502, "Bad Gateway", headers, null);
+        }
+    }
+
+    /** "pad" bytes de relleno (que el WebView se brinca) y luego el audio de verdad */
+    private static class Padded extends InputStream {
+        private final InputStream in;
+        private long pad;
+        Padded(InputStream in, long pad) { this.in = in; this.pad = pad; }
+        @Override public int read() throws java.io.IOException {
+            if (pad > 0) { pad--; return 0; }
+            return in.read();
+        }
+        @Override public int read(byte[] b, int off, int len) throws java.io.IOException {
+            if (pad > 0) {
+                int n = (int) Math.min(len, pad);
+                java.util.Arrays.fill(b, off, off + n, (byte) 0);
+                pad -= n;
+                return n;
+            }
+            return in.read(b, off, len);
+        }
+        @Override public long skip(long n) throws java.io.IOException {
+            if (pad > 0) { long s = Math.min(n, pad); pad -= s; return s; }
+            return in.skip(n);
+        }
+        @Override public int available() throws java.io.IOException { return pad > 0 ? (int) Math.min(pad, Integer.MAX_VALUE) : in.available(); }
+        @Override public void close() throws java.io.IOException { in.close(); }
     }
 
     /** El archivo hasta el byte "to" (cuenta también lo que el WebView se brinca) */

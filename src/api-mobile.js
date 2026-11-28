@@ -317,7 +317,11 @@ window.api = {
   netOnline: () => navigator.onLine,
   netSearch: async q => (await Internet.search({ q })).items.map(it => window.Online.toSong(it)),
   netRelated: async id => (await Internet.related({ id })).items.map(it => window.Online.toSong(it)),
-  netStream: id => Internet.stream({ id, quality: localStorage.getItem('sd.netQuality')?.replace(/"/g, '') || 'normal' }),
+  // El enlace pasa por la app (MainActivity /_net_): directo de googlevideo el motor de audio lo dejaba mudo
+  netStream: async id => {
+    const r = await Internet.stream({ id, quality: localStorage.getItem('sd.netQuality')?.replace(/"/g, '') || 'normal' })
+    return { ...r, url: location.origin + '/_net_?u=' + encodeURIComponent(r.url) }
+  },
   netCatalog: () => readJson('internet-songs.json', { version: 1, songs: {} }),
   netCatalogSave: cat => writeJson('internet-songs.json', cat),
   // Descargar: el audio a Music/Spotidown (InternetPlugin) y aquí título, artista, carátula y letra
