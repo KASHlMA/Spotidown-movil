@@ -162,6 +162,9 @@ html.mobile .bar-left .like-btn:not([hidden]) { display: flex; margin-left: auto
 html.mobile .bar-thumb { width: 44px; height: 44px; border-radius: 4px; }
 html.mobile .bar-title { font-size: 14px; font-weight: 700; }
 html.mobile .bar-artist { font-size: 13px; color: rgba(255,255,255,.75); }
+/* En el mini reproductor el título y el artista no son ligas (en escritorio el título abre el álbum):
+   tocarlos abre Reproduciendo, como el resto de la barra, y sin el subrayado que se quedaba pegado */
+html.mobile .bar-info, html.mobile .bar-info * { pointer-events: none; text-decoration: none !important; }
 html.mobile .player-bar { border-radius: 6px; height: 60px; }
 
 /* Reproduciendo: "Reproduciendo desde" chico y el nombre en negritas; título grande */
