@@ -132,11 +132,21 @@ const mediaSessionShim = {
 // Si sales de la app con la música en pausa, se quita la notificación (y la isla): antes se quedaba
 // la canción ahí como si siguiera sonando. Al darle play otra vez vuelve a salir. (Si pausas desde
 // la notificación con la app cerrada, se queda para que puedas volver a darle play.)
+// Sólo se quita la notificación: la sesión sigue viva para que el play de los audífonos despierte
+// la app como en otros reproductores (antes con 'none' se apagaba todo y ya no respondía)
 document.addEventListener('visibilitychange', () => {
   const audio = document.getElementById('audio')
   if (!document.hidden || !started || !audio?.paused || window.sd?.dj?.on) return
-  MediaSession.setPlaybackState({ playbackState: 'none' }).catch(() => {})
+  MediaSession.hideNotification().catch(() => {})
 })
+
+// Se desconectaron los audífonos (Bluetooth o de cable): se pausa como en otros reproductores,
+// en lugar de seguir sonando por la bocina. Lo avisa MusicPlugin.java
+if (Capacitor.isNativePlatform()) Music.addListener('noisy', () => {
+  const audio = document.getElementById('audio')
+  if (audio && !audio.paused) (handlers.pause || (() => audio.pause()))()
+  document.getElementById('dj-voice')?.pause()
+}).catch?.(() => {})
 
 // Botones extra de la notificación, a la derecha (MediaSessionService.java, parche en patches/):
 // aleatorio (con puntito si está prendido) y DJ (si está sonando el DJ cambia la vibra; si no, lo arranca)
