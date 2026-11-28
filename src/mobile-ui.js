@@ -83,7 +83,12 @@ function setupMobileUi() {
     if (k === 'lib') body.classList.add('show-lib')
     if (k === 'search') {
       if ($('search').value.trim()) window.navigate({ name: 'search', q: $('search').value.trim() })
-      else { fillBrowse(); browse.hidden = false }
+      else {
+        // Si venías de una playlist o un álbum (p. ej. desde Tu biblioteca) esa página seguía abierta
+        // debajo y escondía la barra de arriba con el buscador; se regresa a Inicio, abajo de "Explorar todo"
+        if ($('view-home').hidden) $('btn-home').click()
+        fillBrowse(); browse.hidden = false
+      }
     }
   }
   nav.addEventListener('click', e => {
