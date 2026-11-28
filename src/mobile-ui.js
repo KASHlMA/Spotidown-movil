@@ -96,6 +96,8 @@ function setupMobileUi() {
     if (k) setTab(k)
     markNav()
   })
+  // La ✕ del buscador vacía el texto sin evento "input": se revisa al momento
+  $('search-clear').addEventListener('click', () => setTimeout(() => { if (body.dataset.tab === 'search') setTab('search') }, 0))
   // Elegir algo de la biblioteca la cierra
   $('lib-list').addEventListener('click', () => setTimeout(() => body.classList.remove('show-lib'), 0))
   // El logo lleva a Inicio
@@ -183,6 +185,9 @@ function setupMobileUi() {
     }
     moveControls(inLyr ? 'lyrics' : inNp ? 'np' : 'bar')
     markNav()
+    // En Buscar con el buscador vacío siempre va "Explorar todo" (con la ✕ se borraba sin avisar y
+    // abajo se quedaba Inicio, como si estuvieras en esa pestaña)
+    if (body.dataset.tab === 'search' && !$('search').value.trim() && !$('view-home').hidden && browse.hidden) { fillBrowse(); browse.hidden = false }
   }
   new MutationObserver(sync).observe(body, { subtree: true, attributes: true, attributeFilter: ['hidden'] })
   sync()
