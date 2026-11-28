@@ -41,6 +41,7 @@ public class MainActivity extends BridgeActivity {
         splash.setOnExitAnimationListener(v -> v.remove());   // sin desvanecerse: abajo ya está el mismo logo
         new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> painted = true, 3000);
         registerPlugin(MusicPlugin.class);   // tu música del celular (MusicPlugin.java)
+        registerPlugin(InternetPlugin.class);   // música de internet (InternetPlugin.java)
         super.onCreate(savedInstanceState);
         // Android 13+: los controles de la notificación necesitan este permiso
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)

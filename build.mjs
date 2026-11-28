@@ -12,7 +12,7 @@ const WWW = path.resolve(import.meta.dirname, 'www')
 fs.rmSync(WWW, { recursive: true, force: true })
 fs.mkdirSync(WWW, { recursive: true })
 
-for (const f of ['renderer.js', 'styles.css', 'mel.js', 'vox.js', 'mix-analysis.js', 'mix-plan.js', 'mixer.js']) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f))
+for (const f of ['renderer.js', 'styles.css', 'mel.js', 'vox.js', 'mix-analysis.js', 'mix-plan.js', 'mixer.js', 'online.js']) fs.copyFileSync(path.join(ROOT, f), path.join(WWW, f))
 // Detección de voz para las mezclas (vox.js): los modelos y onnxruntime-web, en las mismas rutas que en escritorio
 fs.mkdirSync(path.join(WWW, 'models'), { recursive: true })
 for (const m of ['discogs-effnet-bsdynamic-1.onnx', 'voice_instrumental-discogs-effnet-1.onnx']) fs.copyFileSync(path.join(ROOT, 'models', m), path.join(WWW, 'models', m))
