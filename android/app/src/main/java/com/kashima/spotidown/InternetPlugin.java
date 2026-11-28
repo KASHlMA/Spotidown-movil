@@ -31,7 +31,9 @@ import java.util.concurrent.Executors;
  */
 @CapacitorPlugin(name = "Internet")
 public class InternetPlugin extends Plugin {
-    private final ExecutorService pool = Executors.newFixedThreadPool(2);
+    // Escuchar y buscar nunca esperan a una descarga: carriles separados
+    private final ExecutorService pool = Executors.newCachedThreadPool();
+    private final ExecutorService dlPool = Executors.newSingleThreadExecutor();
 
     @Override
     public void load() {
@@ -125,7 +127,7 @@ public class InternetPlugin extends Plugin {
         String id = call.getString("id", "");
         String name = call.getString("name", id).replaceAll("[\\\\/:*?\"<>|]", "_");
         if (android.os.Build.VERSION.SDK_INT < 29) { call.reject("Descargar necesita Android 10 o más nuevo"); return; }
-        pool.execute(() -> {
+        dlPool.execute(() -> {
             android.net.Uri uri = null;
             android.content.ContentResolver cr = getContext().getContentResolver();
             try {

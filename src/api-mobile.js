@@ -325,10 +325,15 @@ window.api = {
     const name = (song.artist ? song.artist + ' - ' : '') + song.title
     const { path } = await Internet.download({ id: song.id, name })
     if (!path) throw new Error('no se supo dónde quedó el archivo')
+    // la carátula en su propio archivo (dentro de un solo JSON hacía lenta la app al abrir)
     let cover = null
     try {
       const r = await CapacitorHttp.get({ url: song.cover, responseType: 'blob' })
-      if (r.status === 200 && r.data) cover = 'data:image/jpeg;base64,' + r.data
+      if (r.status === 200 && r.data) {
+        const file = 'covers-net/' + song.id + '.jpg'
+        await Filesystem.writeFile({ path: file, directory: Directory.Data, data: r.data, recursive: true })
+        cover = Capacitor.convertFileSrc((await Filesystem.getUri({ path: file, directory: Directory.Data })).uri)
+      }
     } catch {}
     const lyrics = await window.api.netLyrics(song).catch(() => null)
     const meta = await netMetaLoad()
