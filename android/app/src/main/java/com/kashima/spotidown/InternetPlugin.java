@@ -115,6 +115,89 @@ public class InternetPlugin extends Plugin {
         return best != null ? best : low;
     }
 
+    /**
+     * Descarga el audio (m4a si hay, si no el mejor que quepa) a Music/Spotidown con MediaStore
+     * (Android 10+, sin permisos extra). Avisa el avance con el evento "downloadProgress" y regresa
+     * la ruta del archivo. La letra, título y carátula los guarda la app (net-meta.json).
+     */
+    @PluginMethod
+    public void download(PluginCall call) {
+        String id = call.getString("id", "");
+        String name = call.getString("name", id).replaceAll("[\\\\/:*?\"<>|]", "_");
+        if (android.os.Build.VERSION.SDK_INT < 29) { call.reject("Descargar necesita Android 10 o más nuevo"); return; }
+        pool.execute(() -> {
+            android.net.Uri uri = null;
+            android.content.ContentResolver cr = getContext().getContentResolver();
+            try {
+                StreamInfo info = StreamInfo.getInfo(ServiceList.YouTube, videoUrl(id));
+                AudioStream a = null;
+                for (AudioStream s : info.getAudioStreams()) {
+                    if (s.getDeliveryMethod() != DeliveryMethod.PROGRESSIVE_HTTP || !s.isUrl()) continue;
+                    boolean m4a = s.getFormat() != null && "m4a".equals(s.getFormat().getSuffix());
+                    if (m4a && s.getAverageBitrate() <= 160 && (a == null || s.getAverageBitrate() > a.getAverageBitrate())) a = s;
+                }
+                if (a == null) a = pick(info.getAudioStreams(), "normal");
+                if (a == null) { call.reject("sin audio"); return; }
+                String ext = a.getFormat() != null ? a.getFormat().getSuffix() : "m4a";
+                String mime = a.getFormat() != null ? a.getFormat().getMimeType() : "audio/mp4";
+
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.Audio.Media.DISPLAY_NAME, name + "." + ext);
+                v.put(android.provider.MediaStore.Audio.Media.MIME_TYPE, mime);
+                v.put(android.provider.MediaStore.Audio.Media.RELATIVE_PATH, "Music/Spotidown");
+                v.put(android.provider.MediaStore.Audio.Media.IS_PENDING, 1);
+                uri = cr.insert(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) { call.reject("no se pudo crear el archivo"); return; }
+
+                // Por pedazos de 2 MB (de un jalón YouTube lo entrega a la velocidad de la canción)
+                okhttp3.OkHttpClient http = new okhttp3.OkHttpClient.Builder()
+                    .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS).readTimeout(30, java.util.concurrent.TimeUnit.SECONDS).build();
+                long total = -1, done = 0;
+                final int CHUNK = 2 * 1024 * 1024;
+                int lastPct = -1;
+                try (java.io.OutputStream out = cr.openOutputStream(uri)) {
+                    while (total < 0 || done < total) {
+                        okhttp3.Request req = new okhttp3.Request.Builder().url(a.getContent())
+                            .header("User-Agent", NetDownloader.UA).header("Range", "bytes=" + done + "-" + (done + CHUNK - 1)).build();
+                        try (okhttp3.Response r = http.newCall(req).execute()) {
+                            if (r.code() != 206 && r.code() != 200) throw new java.io.IOException("HTTP " + r.code());
+                            if (total < 0) {
+                                String cr2 = r.header("Content-Range");
+                                total = cr2 != null && cr2.contains("/") ? Long.parseLong(cr2.substring(cr2.lastIndexOf('/') + 1)) : r.body().contentLength();
+                            }
+                            byte[] bytes = r.body().bytes();
+                            if (bytes.length == 0) break;
+                            out.write(bytes);
+                            done += bytes.length;
+                            if (r.code() == 200) break;   // el servidor mandó todo de una vez
+                        }
+                        int pct = total > 0 ? (int) (done * 100 / total) : 0;
+                        if (pct != lastPct) {
+                            lastPct = pct;
+                            JSObject p = new JSObject();
+                            p.put("id", id);
+                            p.put("pct", pct);
+                            notifyListeners("downloadProgress", p);
+                        }
+                    }
+                }
+                android.content.ContentValues fin = new android.content.ContentValues();
+                fin.put(android.provider.MediaStore.Audio.Media.IS_PENDING, 0);
+                cr.update(uri, fin, null, null);
+                String path = null;
+                try (android.database.Cursor c = cr.query(uri, new String[] { android.provider.MediaStore.Audio.Media.DATA }, null, null, null)) {
+                    if (c != null && c.moveToFirst()) path = c.getString(0);
+                }
+                JSObject r = new JSObject();
+                r.put("path", path);
+                call.resolve(r);
+            } catch (Exception e) {
+                if (uri != null) try { cr.delete(uri, null, null); } catch (Exception ignored) {}   // nada a medias
+                call.reject(String.valueOf(e.getMessage()), e);
+            }
+        });
+    }
+
     @PluginMethod
     public void stream(PluginCall call) {
         String id = call.getString("id", "");

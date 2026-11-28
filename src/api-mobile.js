@@ -26,6 +26,8 @@ const Music = registerPlugin('Music', { web: () => window.__musicWeb })
 // Música de internet (InternetPlugin.java)
 const Internet = registerPlugin('Internet')
 let netLyricsCache = null
+let netMeta = null
+const netMetaLoad = async () => netMeta || (netMeta = await readJson('net-meta.json', {}))
 
 // ── Archivos de la app (en escritorio: la carpeta userData) ──────────────────
 async function readJson(name, fallback) {
@@ -250,10 +252,16 @@ window.api = {
   // MainActivity.java sirve /_music_/<ruta> (bien hecho para adelantar la canción)
   fileUrl: p => Capacitor.isNativePlatform() ? location.origin + '/_music_' + p.split('/').map(encodeURIComponent).join('/') : Capacitor.convertFileSrc(p),
   loadCache: async () => {
-    if (fastCache) { fastCache = false; checkLater(); return structuredClone(snap) }
+    const withNet = async c => {
+      // las descargadas de internet siempre con su título y artista guardados (no el nombre del archivo)
+      const m = await netMetaLoad()
+      for (const [p, d] of Object.entries(m)) if (c.songs?.[p]) Object.assign(c.songs[p], { title: d.title || c.songs[p].title, artist: d.artist || c.songs[p].artist })
+      return c
+    }
+    if (fastCache) { fastCache = false; checkLater(); return withNet(structuredClone(snap)) }
     const cache = await realCache()
     saveSnap(cache)
-    return cache
+    return withNet(cache)
   },
   saveCache: cache => { saveSnap(cache); return writeJson('music-cache.json', cache) },
   scanMusic: async () => {
@@ -283,6 +291,13 @@ window.api = {
   readMeta: async path => {
     const m = await Music.readMeta({ path })
     if (m.cover) m.cover = window.api.fileUrl(m.cover)
+    // Descargada de internet: título, artista, carátula y letra guardados al bajarla
+    const d = (await netMetaLoad())[path]
+    if (d) {
+      Object.assign(m, { title: d.title || m.title, artist: d.artist || m.artist, album: d.album || m.album })
+      if (!m.cover && d.cover) m.cover = d.cover
+      if (!m.lyrics && d.lyrics) m.lyrics = d.lyrics
+    }
     return m
   },
   onLibraryChanged: cb => listeners.library.push(cb),
@@ -305,6 +320,23 @@ window.api = {
   netStream: id => Internet.stream({ id, quality: localStorage.getItem('sd.netQuality')?.replace(/"/g, '') || 'normal' }),
   netCatalog: () => readJson('internet-songs.json', { version: 1, songs: {} }),
   netCatalogSave: cat => writeJson('internet-songs.json', cat),
+  // Descargar: el audio a Music/Spotidown (InternetPlugin) y aquí título, artista, carátula y letra
+  netDownload: async song => {
+    const name = (song.artist ? song.artist + ' - ' : '') + song.title
+    const { path } = await Internet.download({ id: song.id, name })
+    if (!path) throw new Error('no se supo dónde quedó el archivo')
+    let cover = null
+    try {
+      const r = await CapacitorHttp.get({ url: song.cover, responseType: 'blob' })
+      if (r.status === 200 && r.data) cover = 'data:image/jpeg;base64,' + r.data
+    } catch {}
+    const lyrics = await window.api.netLyrics(song).catch(() => null)
+    const meta = await netMetaLoad()
+    meta[path] = { title: song.title, artist: song.artist, album: song.album || '', cover, lyrics: lyrics || '', from: song.path }
+    await writeJson('net-meta.json', meta)
+    return { path }
+  },
+  onNetProgress: cb => { Internet.addListener('downloadProgress', d => cb(d)) },
   // Letra de lrclib (como el Downloader): sincronizada de duración más cercana; se guarda por canción
   netLyrics: async song => {
     const cache = netLyricsCache || (netLyricsCache = await readJson('net-lyrics.json', {}))
