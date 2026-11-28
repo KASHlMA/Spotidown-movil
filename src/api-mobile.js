@@ -296,7 +296,7 @@ window.api = {
     if (d) {
       Object.assign(m, { title: d.title || m.title, artist: d.artist || m.artist, album: d.album || m.album })
       if (!m.cover && d.cover) m.cover = d.cover
-      if (!m.lyrics && d.lyrics) m.lyrics = d.lyrics
+      if (!m.lyrics && d.lyrics) m.lyrics = window.Online.cleanLyrics(d.lyrics)
     }
     return m
   },
@@ -349,7 +349,7 @@ window.api = {
   // Letra de lrclib (como el Downloader): sincronizada de duración más cercana; se guarda por canción
   netLyrics: async song => {
     const cache = netLyricsCache || (netLyricsCache = await readJson('net-lyrics.json', {}))
-    if (song.path in cache) return cache[song.path]
+    if (song.path in cache) return window.Online.cleanLyrics(cache[song.path])   // las guardadas antes venían con créditos
     const params = { track_name: song.title, artist_name: song.artist }
     for (let i = 0, wait = 1000; i < 4; i++, wait *= 2) {
       try {

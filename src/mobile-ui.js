@@ -661,14 +661,14 @@ function setupCanvas() {
     const hide = !body.classList.contains('m-np-clean')
     const els = movers()
     if (hide) {
+      // Se desvanecen los botones y el título y la barra quedan de una vez en su lugar: con el video
+      // corriendo, deslizarlos se atoraba y se quedaban "flotando" como un segundo
       const outs = fading().map(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'forwards' }))
       setTimeout(() => {
-        const before = els.map(el => el.getBoundingClientRect().top)
         body.classList.add('m-np-clean')
         outs.forEach(a => a.cancel())
-        slide(els, before)
-        setTimeout(done, 340)
-      }, 150)
+        done()
+      }, 170)
     } else {
       const before = els.map(el => el.getBoundingClientRect().top)
       body.classList.remove('m-np-clean')
