@@ -82,20 +82,43 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
-    // La pantalla a lo más rápido que dé (120 / 144 Hz): si la app no lo pide, Android la deja en 60 Hz
-    // y las animaciones y el scroll se sienten lentos
-    private void maxRefreshRate() {
+    // 120 Hz mientras tocas la pantalla (scroll, deslizar, abrir páginas) y hasta 2 s después; luego
+    // la frecuencia vuelve a la que decida Android. Sin pedirlo, Android dejaba la app en 60 Hz y el
+    // movimiento se sentía trabado; fija a 144 Hz todo el tiempo gastaba batería.
+    private int fastModeId = -2;
+    private boolean fast = false;
+    private final android.os.Handler hz = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable slow = () -> setFast(false);
+    private int fastMode() {
+        if (fastModeId != -2) return fastModeId;
+        fastModeId = 0;
         try {
             Display d = Build.VERSION.SDK_INT >= 30 ? getDisplay() : getWindowManager().getDefaultDisplay();
-            Display.Mode cur = d.getMode(), best = cur;
+            Display.Mode cur = d.getMode();
+            float bestDiff = Float.MAX_VALUE;
             for (Display.Mode m : d.getSupportedModes()) {
-                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
-                        && m.getRefreshRate() > best.getRefreshRate()) best = m;
+                if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+                float diff = Math.abs(m.getRefreshRate() - 120f);   // 120 (no 144: casi igual de fluido, menos batería)
+                if (m.getRefreshRate() >= 90f && diff < bestDiff) { bestDiff = diff; fastModeId = m.getModeId(); }
             }
-            WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.preferredDisplayModeId = best.getModeId();
-            getWindow().setAttributes(lp);
         } catch (Exception ignored) {}
+        return fastModeId;
+    }
+    private void setFast(boolean on) {
+        if (on == fast) return;
+        int id = fastMode();
+        if (id == 0) return;
+        fast = on;
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        lp.preferredDisplayModeId = on ? id : 0;
+        getWindow().setAttributes(lp);
+    }
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        setFast(true);
+        hz.removeCallbacks(slow);
+        hz.postDelayed(slow, 2000);
+        return super.dispatchTouchEvent(ev);
     }
 
     // Canvas: la página del video de YouTube se pide aquí para meterle un estilo que esconde todo

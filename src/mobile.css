@@ -722,3 +722,28 @@ html.mobile #m-search ~ .search-content .empty-msg { display: none; }
 html.mobile .m-art #col-chips, html.mobile .m-art #col-search-wrap { display: none !important; }
 html.mobile .m-all #song-list, html.mobile .m-all #track-head, html.mobile .m-all #col-empty { display: none !important; }
 html.mobile .m-all #m-artist { padding-top: 8px; }
+
+/* ── Orbe del DJ sin redibujarse en cada cuadro ──
+   Animar la forma (border-radius) con mezcla de colores y sombra difuminada obligaba a pintarlo
+   completo 60 veces por segundo (la app perdía cuadros aun sin tocar nada). Ahora sólo gira y se
+   estira (transform), que la tarjeta gráfica mueve sin volver a pintar */
+html.mobile .mini-orb i {
+  mix-blend-mode: normal; opacity: .85; will-change: transform;
+  animation-name: mo-spin-m; animation-timing-function: linear; animation-iteration-count: infinite;
+  animation-duration: 7s; animation-direction: normal;
+}
+html.mobile .mini-orb i:nth-child(2) { animation-duration: 9s; animation-direction: reverse; }
+html.mobile .mini-orb i:nth-child(3) { animation-duration: 5s; }
+html.mobile .bar-dj.thinking .mini-orb i { animation-duration: 1.6s; }
+html.mobile .bar-dj.speaking .mini-orb i { animation-duration: 2.4s; }
+@keyframes mo-spin-m {
+  0%   { transform: rotate(0deg)   scale(1, 1); }
+  25%  { transform: rotate(90deg)  scale(1.07, .94); }
+  50%  { transform: rotate(180deg) scale(.95, 1.06); }
+  75%  { transform: rotate(270deg) scale(1.05, .96); }
+  100% { transform: rotate(360deg) scale(1, 1); }
+}
+/* la sombra difuminada del orbe, quieta (antes se recalculaba con cada cuadro del orbe) */
+html.mobile .tile-dj .mini-orb, html.mobile .bar-dj.live .mini-orb { filter: none; }
+html.mobile .tile-dj .mini-orb::before { content: ''; position: absolute; inset: -18%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,51,60,.45), rgba(232,51,60,0) 70%); }
