@@ -671,3 +671,50 @@ html.mobile.m-ready { background: #000; }
   /* Inicio y biblioteca: más columnas */
   html.mobile .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ── Buscar como Spotify: chips + una sola lista ── */
+html.mobile #m-search { padding: 0 16px 8px; }
+html.mobile #m-search ~ .search-content .search-top,
+html.mobile #m-search ~ .search-content .shelf { display: none !important; }
+html.mobile .m-chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 12px; scrollbar-width: none; }
+html.mobile .m-chips::-webkit-scrollbar { display: none; }
+html.mobile .m-chips .chip { flex: none; padding: 7px 16px; border-radius: 999px; font-size: 14px; }
+html.mobile .m-sr-list { list-style: none; margin: 0; padding: 0; }
+html.mobile .m-sr { display: flex; align-items: center; gap: 12px; padding: 7px 0; min-height: 56px; }
+html.mobile .m-sr:active { opacity: .6; }
+html.mobile .m-sr-num { width: 18px; flex: none; text-align: center; color: var(--text-sub, #b3b3b3); font-size: 15px; }
+html.mobile .m-sr-img { width: 52px; height: 52px; flex: none; border-radius: 4px; overflow: hidden; background: #282828;
+  display: flex; align-items: center; justify-content: center; color: #7a7a7a; }
+html.mobile .m-sr-img.round { border-radius: 50%; }
+html.mobile .m-sr-img img { width: 100%; height: 100%; object-fit: cover; }
+html.mobile .m-sr-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html.mobile .m-sr-txt b { font-weight: 500; font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile .m-sr.playing .m-sr-txt b { color: #e8333c; }
+html.mobile .m-sr-txt span { font-size: 13.5px; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile .m-sr .dl-badge { width: 20px; height: 20px; margin: 0 6px; }
+html.mobile .m-sr .dl-badge svg { width: 15px; height: 15px; }
+html.mobile .m-sr-dl, html.mobile .m-sr-more { background: none; border: 0; color: #b3b3b3; padding: 8px; flex: none; display: flex; }
+html.mobile .m-sr-dl svg, html.mobile .m-sr-more svg { width: 22px; height: 22px; }
+html.mobile .m-sr-go { color: #b3b3b3; font-size: 26px; padding: 0 8px; }
+html.mobile .m-sr-msg { color: #b3b3b3; font-size: 14px; margin: 10px 0; }
+/* página del artista */
+html.mobile #m-artist, html.mobile #m-artist-after { padding: 0 16px; }
+html.mobile .m-sec { font-size: 21px; font-weight: 700; margin: 22px 0 10px; color: #fff; }
+html.mobile .m-more { background: none; border: 1px solid #727272; color: #fff; border-radius: 999px; padding: 7px 16px;
+  font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+html.mobile .m-shelf { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+html.mobile .m-shelf::-webkit-scrollbar { display: none; }
+html.mobile .m-shelf .card { flex: none; width: 140px; }
+html.mobile .m-about { display: flex; gap: 14px; align-items: center; background: #242424; border-radius: 10px; padding: 12px; }
+html.mobile .m-about-pic { width: 84px; height: 84px; flex: none; border-radius: 50%; overflow: hidden; background: #333; }
+html.mobile .m-about-pic img { width: 100%; height: 100%; object-fit: cover; }
+html.mobile .m-about-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html.mobile .m-about-txt b { font-size: 18px; color: #fff; }
+html.mobile .m-about-txt span { font-size: 13px; color: #b3b3b3; }
+html.mobile .m-fans { padding-bottom: 24px; }
+html.mobile .m-fan { flex: none; width: 120px; background: none; border: 0; color: #fff; display: flex; flex-direction: column;
+  align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+html.mobile .m-fan .m-sr-img { width: 120px; height: 120px; }
+html.mobile .m-fan span { max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.mobile #m-artist[hidden], html.mobile #m-artist-after[hidden] { display: none; }
+html.mobile #m-search ~ .search-content .empty-msg { display: none; }

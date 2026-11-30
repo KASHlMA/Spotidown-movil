@@ -312,6 +312,7 @@ window.api = {
   lastfmCached: () => lastfm.cached(),
   lastfmTags: q => lastfm.tags(q),
   lastfmSimilar: q => lastfm.similar(q),
+  lastfmSimilarArtists: artist => lastfm.similarArtists(artist),
 
   // ── Música de internet (InternetPlugin.java, con NewPipeExtractor) ──
   netOnline: () => navigator.onLine,
