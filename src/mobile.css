@@ -718,3 +718,7 @@ html.mobile .m-fan .m-sr-img { width: 120px; height: 120px; }
 html.mobile .m-fan span { max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 html.mobile #m-artist[hidden], html.mobile #m-artist-after[hidden] { display: none; }
 html.mobile #m-search ~ .search-content .empty-msg { display: none; }
+/* artista: sin filtros ni buscador; "Todas sus canciones": sólo la lista nueva */
+html.mobile .m-art #col-chips, html.mobile .m-art #col-search-wrap { display: none !important; }
+html.mobile .m-all #song-list, html.mobile .m-all #track-head, html.mobile .m-all #col-empty { display: none !important; }
+html.mobile .m-all #m-artist { padding-top: 8px; }
