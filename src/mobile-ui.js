@@ -352,7 +352,7 @@ function setupNowPlaying() {
     toast.textContent = e.detail
     toast.classList.add('on')
     clearTimeout(tt)
-    tt = setTimeout(() => toast.classList.remove('on'), 2500)
+    tt = setTimeout(() => toast.classList.remove('on'), Math.min(8000, Math.max(2500, String(e.detail).length * 60)))   // los largos duran más
   })
 }
 
