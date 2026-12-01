@@ -60,13 +60,13 @@ export function createGemini() {
   }
 
   // Sesión de la API en vivo para decir `script`; speak() se resuelve con el PCM del turno
-  function openLive(script) {
+  function openLive(script, setupMs = 15000) {
     return new Promise((resolve, reject) => {
       const ws = new WebSocket(`${LIVE_URL}?key=${encodeURIComponent(key())}`)
       ws.binaryType = 'arraybuffer'
       let ready = false, closed = false, turn = null, said = ''
       const errOf = (code, reason) => code === 1008 ? 'invalid-key' : /quota|exhaust/i.test(String(reason)) ? 'quota' : 'network'
-      const setupTimer = setTimeout(() => ws.close(), 15000)
+      const setupTimer = setTimeout(() => ws.close(), setupMs)
       ws.onopen = () => ws.send(JSON.stringify({ setup: {
         model: 'models/' + LIVE_MODEL,
         generationConfig: { temperature: 0.3, responseModalities: ['AUDIO'], thinkingConfig: { thinkingBudget: 0 },
@@ -227,14 +227,19 @@ export function createGemini() {
     await ready
     const name = await nameFor(text)
     if (known.has(name)) return { file: pathFor(name) }
-    const session = await openLive(text)
+    // Alguien está esperando a Nat: si Google no conecta en 6 s o no manda audio en 6 s, se cierra y
+    // se reintenta (antes un intento atorado esperaba hasta 15 + 30 s: 41 s callada y al final la voz
+    // del celular)
+    const session = await openLive(text, 6000)
     if (id != null) liveNow.set(id, session)
     if (cancelled.delete(id)) { session.close(); throw new Error('cancelled') }
     let emitted = false
     const held = []
+    const firstAudio = setTimeout(() => { if (!held.length && !emitted) session.close() }, 6000)
     let open = false, stage = false
     const release = () => { open = emitted = true; for (const x of held.splice(0)) onChunk(x) }
     const gate = b => {
+      clearTimeout(firstAudio)
       if (open) { onChunk(b); return }
       held.push(b)
       const said = session.said().trim()
@@ -272,7 +277,7 @@ export function createGemini() {
     } catch (e) {
       log('falló', `en vivo: ${e.message} ${e.detail || ''}`, text)
       throw Object.assign(e, { partial: emitted })
-    } finally { session.close(); liveNow.delete(id) }
+    } finally { clearTimeout(firstAudio); session.close(); liveNow.delete(id) }
   }
 
   // Tope diario igual que en escritorio

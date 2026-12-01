@@ -524,8 +524,9 @@ function setupDj() {
     text = String(text || '').trim()
     if (!text) return
     closeSheet()
-    if (!sd.dj.on) sd.djStart()
-    setTimeout(() => sd.djAsk(text), sd.dj.on ? 0 : 600)
+    // Con el DJ apagado tu petición lo prende sola (antes se prendía con su saludo y su bloque
+    // al azar, y ése le ganaba a lo que pediste)
+    sd.djAsk(text)
   }
   sheet.querySelector('form').addEventListener('submit', e => { e.preventDefault(); send(input.value) })
   // Con texto escrito, el micrófono se vuelve el botón de enviar (como Spotify)
