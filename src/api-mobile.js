@@ -115,27 +115,32 @@ const mediaSessionShim = {
     lastMeta = m
     if (!started) return
     const seq = ++metaSeq   // si cambias de canción rápido, gana la última
-    // La carátula se manda como imagen (data:) y no como liga: el plugin descarga las ligas por
-    // su cuenta, y https://localhost/... sólo existe dentro de la app (fallaba y cerraba la app)
-    Promise.all([...(m.artwork || [])].map(async a => {
-      if (!a?.src || a.src.startsWith('data:')) return a
-      const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('http ' + r.status); const b = await r.blob(); if (!b.size) throw new Error('vacía'); return b }
+    // El título y el artista van al instante; la carátula después (antes se esperaba a bajarla y, si la
+    // red se atoraba, la notificación se quedaba con lo de antes: "DJ Nat · Preparando tu música")
+    const text = { title: m.title, artist: m.artist, album: m.album }
+    MediaSession.setMetadata({ ...text, artwork: [] }).catch(() => {})
+    const art = [...(m.artwork || [])][0]
+    if (!art?.src) return
+    const limit = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('tardó')), ms))])
+    const get = async u => { const r = await limit(fetch(u), 5000); if (!r.ok) throw new Error('http ' + r.status); const b = await r.blob(); if (!b.size) throw new Error('vacía'); return b }
+    const external = /^https?:\/\/(?!localhost)/.test(art.src)
+    const load = async () => {
+      // (de internet: si no se deja bajar directo, por la app)
+      const blob = await get(art.src).catch(e => external ? get(location.origin + '/_net_?u=' + encodeURIComponent(art.src)) : Promise.reject(e))
+      return await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(blob) })
+    }
+    const attempt = tries => load().then(src => {
+      if (seq === metaSeq) MediaSession.setMetadata({ ...text, artwork: [{ ...art, src }] }).catch(() => {})
+    }).catch(e => {
+      // para revisar si vuelve a fallar: qué canción y qué imagen
       try {
-        // (de internet: si no se deja bajar directo, por la app)
-        const blob = await get(a.src).catch(e => /^https?:\/\/(?!localhost)/.test(a.src) ? get(location.origin + '/_net_?u=' + encodeURIComponent(a.src)) : Promise.reject(e))
-        const src = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(blob) })
-        return { ...a, src }
-      } catch (e) {
-        // para revisar si la carátula de la notificación vuelve a fallar: qué canción y qué imagen
-        try {
-          const log = JSON.parse(localStorage.getItem('cover-log') || '[]')
-          log.push({ at: Date.now(), title: m.title, src: String(a.src).slice(0, 200), err: e.message })
-          localStorage.setItem('cover-log', JSON.stringify(log.slice(-30)))
-        } catch {}
-        return null
-      }
-    })).then(art => seq === metaSeq && MediaSession.setMetadata({ title: m.title, artist: m.artist, album: m.album, artwork: art.filter(Boolean) }))
-      .catch(() => {})
+        const log = JSON.parse(localStorage.getItem('cover-log') || '[]')
+        log.push({ at: Date.now(), title: m.title, src: String(art.src).slice(0, 200), err: 'notif ' + e.message })
+        localStorage.setItem('cover-log', JSON.stringify(log.slice(-30)))
+      } catch {}
+      if (tries > 0 && seq === metaSeq) setTimeout(() => seq === metaSeq && attempt(tries - 1), 10000)   // otra vez en 10 s
+    })
+    attempt(1)
   },
   get metadata() { return null },
   set playbackState(s) {

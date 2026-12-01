@@ -126,8 +126,33 @@ index 0000000..0d259dd
 +o/classes
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/.transforms/13724c3e655412ec58234275d878c713/transformed/classes/classes_dex/classes.dex b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/13724c3e655412ec58234275d878c713/transformed/classes/classes_dex/classes.dex
 new file mode 100644
-index 0000000..c84598b
+index 0000000..fce471f
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/13724c3e655412ec58234275d878c713/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/.transforms/1b6e40888c088fbd49d711b962d17f7b/results.bin b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/1b6e40888c088fbd49d711b962d17f7b/results.bin
+new file mode 100644
+index 0000000..0d259dd
+--- /dev/null
++++ b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/1b6e40888c088fbd49d711b962d17f7b/results.bin
+@@ -0,0 +1 @@
++o/classes
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/.transforms/1b6e40888c088fbd49d711b962d17f7b/transformed/classes/classes_dex/classes.dex b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/1b6e40888c088fbd49d711b962d17f7b/transformed/classes/classes_dex/classes.dex
+new file mode 100644
+index 0000000..91024d9
+Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/1b6e40888c088fbd49d711b962d17f7b/transformed/classes/classes_dex/classes.dex differ
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/.transforms/96bc1e52223bfb7566db2f7180b6ae43/results.bin b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/96bc1e52223bfb7566db2f7180b6ae43/results.bin
+new file mode 100644
+index 0000000..61a58fa
+--- /dev/null
++++ b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/96bc1e52223bfb7566db2f7180b6ae43/results.bin
+@@ -0,0 +1 @@
++i/classes_dex
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/.transforms/b7bca6ca6ac67440bfd799e7c7b938db/results.bin b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/b7bca6ca6ac67440bfd799e7c7b938db/results.bin
+new file mode 100644
+index 0000000..e3f0ff0
+--- /dev/null
++++ b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/b7bca6ca6ac67440bfd799e7c7b938db/results.bin
+@@ -0,0 +1 @@
++i/classes_global-synthetics
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/.transforms/e6b3ab855f45f15453d32de491059f68/results.bin b/node_modules/@jofr/capacitor-media-session/android/build/.transforms/e6b3ab855f45f15453d32de491059f68/results.bin
 new file mode 100644
 index 0000000..e3f0ff0
@@ -205,7 +230,7 @@ index 0000000..14f2b14
 \ No newline at end of file
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/aar_main_jar/debug/classes.jar b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/aar_main_jar/debug/classes.jar
 new file mode 100644
-index 0000000..7cd96bd
+index 0000000..944c1ee
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/aar_main_jar/debug/classes.jar differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/aar_metadata/debug/aar-metadata.properties b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/aar_metadata/debug/aar-metadata.properties
 new file mode 100644
@@ -232,7 +257,7 @@ new file mode 100644
 index 0000000..e69de29
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/compile_library_classes_jar/debug/classes.jar b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/compile_library_classes_jar/debug/classes.jar
 new file mode 100644
-index 0000000..cdeadf5
+index 0000000..ce7165b
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/compile_library_classes_jar/debug/classes.jar differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/compile_r_class_jar/debug/R.jar b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/compile_r_class_jar/debug/R.jar
 new file mode 100644
@@ -367,7 +392,7 @@ index 0000000..4fec285
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin$1.class differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin.class b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin.class
 new file mode 100644
-index 0000000..3db9e67
+index 0000000..6ff9565
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin.class differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionService$LocalBinder.class b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionService$LocalBinder.class
 new file mode 100644
@@ -375,7 +400,7 @@ index 0000000..34d68c6
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionService$LocalBinder.class differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionService.class b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionService.class
 new file mode 100644
-index 0000000..a4de148
+index 0000000..4f5c96d
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/javac/debug/classes/io/github/jofr/capacitor/mediasessionplugin/MediaSessionService.class differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/local_only_symbol_list/debug/R-def.txt b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/local_only_symbol_list/debug/R-def.txt
 new file mode 100644
@@ -624,7 +649,7 @@ index 0000000..7dc2606
 +</vector>
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar
 new file mode 100644
-index 0000000..6e416b3
+index 0000000..8425085
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/runtime_library_classes_jar/debug/classes.jar differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt b/node_modules/@jofr/capacitor-media-session/android/build/intermediates/symbol_list_with_package_name/debug/package-aware-r.txt
 new file mode 100644
@@ -646,7 +671,7 @@ index 0000000..cc85902
 +drawable sd_shuffle_on
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/outputs/aar/jofr-capacitor-media-session-debug.aar b/node_modules/@jofr/capacitor-media-session/android/build/outputs/aar/jofr-capacitor-media-session-debug.aar
 new file mode 100644
-index 0000000..5587423
+index 0000000..22c9c6e
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/outputs/aar/jofr-capacitor-media-session-debug.aar differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/outputs/logs/manifest-merger-debug-report.txt b/node_modules/@jofr/capacitor-media-session/android/build/outputs/logs/manifest-merger-debug-report.txt
 new file mode 100644
@@ -1370,9 +1395,29 @@ index 0000000..71657f5
 +
 +</body>
 +</html>
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionCallback.class.uniqueId2 b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionCallback.class.uniqueId2
+new file mode 100644
+index 0000000..0c5681a
+Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionCallback.class.uniqueId2 differ
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionPlugin$1.class.uniqueId4 b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionPlugin$1.class.uniqueId4
+new file mode 100644
+index 0000000..4fec285
+Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionPlugin$1.class.uniqueId4 differ
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionPlugin.class.uniqueId1 b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionPlugin.class.uniqueId1
+new file mode 100644
+index 0000000..3db9e67
+Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionPlugin.class.uniqueId1 differ
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionService$LocalBinder.class.uniqueId3 b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionService$LocalBinder.class.uniqueId3
+new file mode 100644
+index 0000000..34d68c6
+Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionService$LocalBinder.class.uniqueId3 differ
+diff --git a/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionService.class.uniqueId0 b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionService.class.uniqueId0
+new file mode 100644
+index 0000000..a4de148
+Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/compileTransaction/stash-dir/MediaSessionService.class.uniqueId0 differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin
 new file mode 100644
-index 0000000..ffaad9b
+index 0000000..cfd13d5
 Binary files /dev/null and b/node_modules/@jofr/capacitor-media-session/android/build/tmp/compileDebugJavaWithJavac/previous-compilation-data.bin differ
 diff --git a/node_modules/@jofr/capacitor-media-session/android/src/main/java/io/github/jofr/capacitor/mediasessionplugin/MediaSessionCallback.java b/node_modules/@jofr/capacitor-media-session/android/src/main/java/io/github/jofr/capacitor/mediasessionplugin/MediaSessionCallback.java
 index e273185..5067b64 100644
@@ -1397,7 +1442,7 @@ index e273185..5067b64 100644
 +    }
  }
 diff --git a/node_modules/@jofr/capacitor-media-session/android/src/main/java/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin.java b/node_modules/@jofr/capacitor-media-session/android/src/main/java/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin.java
-index 6f54b7f..caed4f2 100644
+index 6f54b7f..4eb8b23 100644
 --- a/node_modules/@jofr/capacitor-media-session/android/src/main/java/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin.java
 +++ b/node_modules/@jofr/capacitor-media-session/android/src/main/java/io/github/jofr/capacitor/mediasessionplugin/MediaSessionPlugin.java
 @@ -83,7 +83,14 @@ public class MediaSessionPlugin extends Plugin {
@@ -1416,7 +1461,16 @@ index 6f54b7f..caed4f2 100644
          getContext().bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE);
      }
  
-@@ -153,6 +160,23 @@ public class MediaSessionPlugin extends Plugin {
+@@ -129,6 +136,8 @@ public class MediaSessionPlugin extends Plugin {
+ 
+         final JSArray artworkArray = call.getArray("artwork");
+         final List<JSONObject> artworkList = artworkArray.toList();
++        // Sin carátula: se quita la de antes (si no, la canción nueva salía con la carátula de la anterior)
++        this.artwork = null;
+         for (JSONObject artwork : artworkList) {
+             String src = artwork.getString("src");
+             if (src != null) {
+@@ -153,6 +162,23 @@ public class MediaSessionPlugin extends Plugin {
          }
      }
  
