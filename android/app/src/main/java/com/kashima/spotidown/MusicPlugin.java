@@ -55,16 +55,42 @@ public class MusicPlugin extends Plugin {
         }
     };
 
+    // Llamadas: el WebView de la app pide el foco de audio por su cuenta, así que la app no pide otro
+    // (chocaban: Android le decía a la app que "otra" estaba sonando y la música se pausaba sola). Se
+    // escucha el modo de audio: al timbrar o en llamada (normal, WhatsApp, Meet…) → "pause"; al colgar
+    // → "resume". Sin permisos extra.
+    private AudioManager am;
+    private AudioManager.OnModeChangedListener modeListener;
+    private boolean inCall = false;
+    private void onMode(int mode) {
+        boolean call = mode == AudioManager.MODE_RINGTONE || mode == AudioManager.MODE_IN_CALL
+            || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_CALL_SCREENING;
+        if (call == inCall) return;
+        inCall = call;
+        JSObject o = new JSObject();
+        o.put("state", call ? "pause" : "resume");
+        notifyListeners("focus", o);
+    }
+
+    @PluginMethod
+    public void focus(PluginCall call) { call.resolve(); }   // (ya no se pide el foco: ver arriba)
+
     @Override
     public void load() {
         super.load();
         ContextCompat.registerReceiver(getContext(), noisyReceiver,
             new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_EXPORTED);
+        am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (Build.VERSION.SDK_INT >= 31) {
+            modeListener = this::onMode;
+            am.addOnModeChangedListener(ContextCompat.getMainExecutor(getContext()), modeListener);
+        }
     }
 
     @Override
     protected void handleOnDestroy() {
         try { getContext().unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
+        if (Build.VERSION.SDK_INT >= 31 && modeListener != null) try { am.removeOnModeChangedListener(modeListener); } catch (Exception ignored) {}
         super.handleOnDestroy();
     }
 

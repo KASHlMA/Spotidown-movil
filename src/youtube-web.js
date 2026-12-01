@@ -38,6 +38,9 @@ export async function ytVideos(artist, title, live) {
   if (c && Date.now() - c.at < (c.ids.length ? 60 : 7) * 864e5) return c.ids
   let list
   try { list = await ytSearch(`${artist} ${title} video oficial`) } catch { return null }   // sin internet
+  // YouTube contestó sin resultados (aviso de cookies, "¿eres un robot?", VPN): no se guarda como
+  // "no tiene video" (antes esa canción se quedaba 7 días sin video)
+  if (!list.length) return null
   const t = ytFold(title), a = ytFold(artist).split(' ')[0]
   const scored = list.map(v => {
     const vt = ytFold(v.title), ch = ytFold(v.channel)

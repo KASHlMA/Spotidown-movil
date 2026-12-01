@@ -119,11 +119,21 @@ const mediaSessionShim = {
     // su cuenta, y https://localhost/... sólo existe dentro de la app (fallaba y cerraba la app)
     Promise.all([...(m.artwork || [])].map(async a => {
       if (!a?.src || a.src.startsWith('data:')) return a
+      const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('http ' + r.status); const b = await r.blob(); if (!b.size) throw new Error('vacía'); return b }
       try {
-        const blob = await (await fetch(a.src)).blob()
+        // (de internet: si no se deja bajar directo, por la app)
+        const blob = await get(a.src).catch(e => /^https?:\/\/(?!localhost)/.test(a.src) ? get(location.origin + '/_net_?u=' + encodeURIComponent(a.src)) : Promise.reject(e))
         const src = await new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(blob) })
         return { ...a, src }
-      } catch { return null }
+      } catch (e) {
+        // para revisar si la carátula de la notificación vuelve a fallar: qué canción y qué imagen
+        try {
+          const log = JSON.parse(localStorage.getItem('cover-log') || '[]')
+          log.push({ at: Date.now(), title: m.title, src: String(a.src).slice(0, 200), err: e.message })
+          localStorage.setItem('cover-log', JSON.stringify(log.slice(-30)))
+        } catch {}
+        return null
+      }
     })).then(art => seq === metaSeq && MediaSession.setMetadata({ title: m.title, artist: m.artist, album: m.album, artwork: art.filter(Boolean) }))
       .catch(() => {})
   },
@@ -163,6 +173,23 @@ if (Capacitor.isNativePlatform()) Music.addListener('noisy', () => {
   if (audio && !audio.paused) (handlers.pause || (() => audio.pause()))()
   document.getElementById('dj-voice')?.pause()
 }).catch?.(() => {})
+
+// Llamadas: MusicPlugin.java avisa cuando el celular timbra o entra a una llamada ("pause") y cuando
+// cuelgas ("resume"). Se pausa y, si la pausó la llamada, al colgar sigue sola
+if (Capacitor.isNativePlatform()) {
+  let byCall = false
+  Music.addListener('focus', ({ state }) => {
+    const a = document.getElementById('audio')
+    if (!a) return
+    if (state === 'pause') {
+      if (!a.paused) { byCall = true; (handlers.pause || (() => a.pause()))() }
+      document.getElementById('dj-voice')?.pause()
+    } else if (state === 'resume' && byCall) {
+      byCall = false
+      if (a.paused) (handlers.play || (() => a.play()))()
+    }
+  }).catch?.(() => {})
+}
 
 // Botones extra de la notificación, a la derecha (MediaSessionService.java, parche en patches/):
 // aleatorio (con puntito si está prendido) y DJ (si está sonando el DJ cambia la vibra; si no, lo arranca)
@@ -323,7 +350,8 @@ window.api = {
   // El enlace pasa por la app (MainActivity /_net_): directo de googlevideo el motor de audio lo dejaba mudo
   netStream: async id => {
     const r = await Internet.stream({ id, quality: localStorage.getItem('sd.netQuality')?.replace(/"/g, '') || 'normal' })
-    return { ...r, url: location.origin + '/_net_?u=' + encodeURIComponent(r.url) }
+    // con el id: la app la baja completa mientras suena (NetCache.java) y un cambio de red no la para
+    return { ...r, url: location.origin + '/_net_?u=' + encodeURIComponent(r.url) + '&id=' + encodeURIComponent(id) }
   },
   netCatalog: () => readJson('internet-songs.json', { version: 1, songs: {} }),
   netCatalogSave: cat => writeJson('internet-songs.json', cat),

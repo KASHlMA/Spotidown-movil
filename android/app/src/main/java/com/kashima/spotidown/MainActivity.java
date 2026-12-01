@@ -43,6 +43,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MusicPlugin.class);   // tu música del celular (MusicPlugin.java)
         registerPlugin(InternetPlugin.class);   // música de internet (InternetPlugin.java)
         super.onCreate(savedInstanceState);
+        // Canciones de internet que suenan (NetCache): lo de otras veces se borra al abrir
+        NetCache.dir = new File(getCacheDir(), "net");
+        File[] old = NetCache.dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
         // Android 13+: los controles de la notificación necesitan este permiso
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
@@ -66,7 +70,7 @@ public class MainActivity extends BridgeActivity {
                 if (p != null && p.startsWith("/_music_/")) return serveMusic(p.substring("/_music_".length()), request);
                 // Música de internet: el audio de YouTube pasa por aquí para que sea "de la app". Directo
                 // desde googlevideo el motor de audio (Web Audio) lo dejaba mudo por ser de otro sitio
-                if ("/_net_".equals(p)) return serveNet(url.getQueryParameter("u"), request);
+                if ("/_net_".equals(p)) return serveNet(url.getQueryParameter("u"), url.getQueryParameter("id"), request);
                 if ("www.youtube-nocookie.com".equals(url.getHost()) && p != null && p.startsWith("/embed/")) {
                     WebResourceResponse r = serveEmbed(request);
                     if (r != null) return r;
@@ -194,7 +198,7 @@ public class MainActivity extends BridgeActivity {
      * entrega con la misma convención que serveMusic (el WebView se brinca solo hasta "from", así que se
      * le dan "from" bytes de relleno antes de los de verdad).
      */
-    private static WebResourceResponse serveNet(String u, WebResourceRequest request) {
+    private static WebResourceResponse serveNet(String u, String id, WebResourceRequest request) {
         Map<String, String> headers = new HashMap<>();
         headers.put("Accept-Ranges", "bytes");
         headers.put("Access-Control-Allow-Origin", "*");
@@ -206,6 +210,15 @@ public class MainActivity extends BridgeActivity {
             if (range != null && range.startsWith("bytes=")) {
                 String a = range.substring(6).split("-", -1)[0].trim();
                 if (!a.isEmpty()) from = Long.parseLong(a);
+            }
+            // Una canción (trae su id): se baja completa a un archivo y se lee de ahí (NetCache), así
+            // un cambio de red a media canción ya no la para
+            NetCache nc = id != null && !id.isEmpty() && NetCache.dir != null ? NetCache.get(id, u) : null;
+            if (nc != null) {
+                if (from >= nc.total) from = 0;
+                headers.put("Content-Range", "bytes " + from + "-" + (nc.total - 1) + "/" + nc.total);
+                headers.put("Content-Length", String.valueOf(nc.total - from));
+                return new WebResourceResponse(nc.mime, null, 206, "Partial Content", headers, new Padded(nc.reader(from), from));
             }
             HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
             c.setRequestProperty("User-Agent", NetDownloader.UA);
